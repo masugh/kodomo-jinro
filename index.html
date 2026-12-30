@@ -393,7 +393,7 @@ function voteTurn(){
  if(S.vi>=S.vq.length){render(`<div class="announce calm"><div class="big">${SYM("sand")}</div><h1>${EZ("しゅうけい<br>ちゅう…","かぞえて<br>いるよ…")}</h1></div>`);clearTimeout(S.annT);S.annT=setTimeout(tally,2500);return}
  const i=S.vq[S.vi],rest=S.vq.length-S.vi-1;
  // じぶんに はいっている ひょう（じぶんには とうひょう できないので ボタンが ない）
- // けっせんでは、じぶんが こうほの ときだけ だす（ぜんいんが おなじ ひょうだと、こうほも とうひょう する）
+ // けっせんでは、じぶんが こうほの ときだけ だす（ぜんいんが 1ひょうずつの ときは すぐ ルーレットなので、いまは こうほは とうひょう しない）
  const mine=S.cands&&!S.cands.includes(i)?"":`<div class="pl self" aria-disabled="true">${voteLabel(i)}</div>`;
  choose(i,`<div class="big">${SYM("vote")}</div><h2>${pn(i)} の とうひょう</h2><p>${S.cands?EZ("けっせん！<br>","もういちどだけ！<br>"):""}じんろうだと おもう人を えらんでね</p><p class="sub">${rest?`このあと のこり ${rest}人`:"きみが さいごの 1人だよ"}</p>${mine}`,
   (S.cands||alive()).filter(j=>j!==i),
@@ -408,7 +408,8 @@ function tally(){
  if(top.length===1)return result(top[0]);
  // けっかの 画面なので はかり。サイコロは ルーレットの 画面で だす
  // かんたんモードは けっせん とうひょうを しないで、すぐ ルーレット
- if(S.cands||S.mode==="easy"){S.top=top;return render(`<div class="big">${SYM("scale")}</div><h1>${S.cands?"また おなじ ひょう！":"おなじ ひょう！"}</h1><div class="card">${bars}</div><p>${top.map(pn).join("　")}</p><p>${EZ("ルーレットで きめる。","ルーレットで きめるよ。")}<br>みんなで 見ていてね。</p><button class="btn" data-a="spin">ルーレットを まわす</button>`)}
+ // ふつうでも、1かいめで ぜんいんが 1ひょうずつなら（しぼれないので）すぐ ルーレット
+ if(S.cands||S.mode==="easy"||top.length===alive().length){S.top=top;return render(`<div class="big">${SYM("scale")}</div><h1>${S.cands?"また おなじ ひょう！":"おなじ ひょう！"}</h1><div class="card">${bars}</div><p>${top.map(pn).join("　")}</p><p>${EZ("ルーレットで きめる。","ルーレットで きめるよ。")}<br>みんなで 見ていてね。</p><button class="btn" data-a="spin">ルーレットを まわす</button>`)}
  S.tied=top;
  render(`<div class="big">${SYM("scale")}</div><h1>とうひょうの けっか</h1><div class="card">${bars}</div><p>ひょうが おなじだった！<br>${top.map(pn).join("　")}</p><p>${EZ("この 人たちの 中から、<br>のこりの 人で<br>けっせん とうひょうを する。","この 人たちの なかから、<br>もういちどだけ えらぶよ。")}</p><button class="btn" data-a="runoff">${EZ("けっせん とうひょうへ","もういちどだけ とうひょうへ")}</button>`);
 }
