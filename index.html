@@ -55,7 +55,9 @@ p{text-align:center;margin:.5em 0}
 .cnt{display:flex;align-items:center;gap:14px;font-size:1.3rem}
 .rb{width:44px;height:44px;border-radius:50%;border:2px solid var(--main);background:var(--card);color:var(--ink);font-size:1.4rem;cursor:pointer}
 .nm{display:flex;align-items:center;margin:8px 0}
-.nm input{flex:1;font:inherit;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.nm input{flex:1;min-width:0;font:inherit;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.nx{flex:none;width:44px;height:44px;margin:0 -8px 0 4px;border:0;border-radius:50%;background:none;color:var(--sub);font:inherit;font-size:1.4rem;line-height:1;cursor:pointer}
+.nx:focus-visible{outline:3px solid var(--main);outline-offset:-2px}
 .timer{font-size:3rem;font-weight:700;text-align:center;margin:10px 0}
 /* かんたんモードの のこり じかんの バー（「3:00」が まだ よめない 子にも わかるように） */
 .tbar{height:14px;border-radius:999px;background:#d6e9cc;overflow:hidden;margin:-4px 0 12px}
@@ -220,7 +222,7 @@ function setup(){
  <div class="card"><div class="row"><b>モード</b><span class="seg" role="group" aria-label="モード">${[["normal","ふつう"],["easy","かんたん"]].map(([m,t])=>`<button data-a="mode" data-v="${m}" aria-pressed="${S.mode===m}"${S.mode===m?' class="on"':""}>${t}</button>`).join("")}</span></div>
  ${roleChips(recRoles())}${multi()?`<p class="warn">10人からは、じんろうが 2人とも<br>ひとりずつ えらぶよ。<br>だから、あさに なったら<br>2人 いなくなっている ことも あるよ。</p>`:""}
  <div class="row"><b>にんずう</b><span class="cnt"><button class="rb" data-a="dec" aria-label="へらす">−</button><b>${S.n}</b><button class="rb" data-a="inc" aria-label="ふやす">＋</button></span></div>
- ${S.names.slice(0,S.n).map((nm,i)=>`<div class="nm">${dot(i)}<input maxlength="8" value="${esc(nm)}" placeholder="なまえ" data-i="${i}" aria-label="${i+1}ばんめの なまえ"></div>`).join("")}</div>
+ ${S.names.slice(0,S.n).map((nm,i)=>`<div class="nm">${dot(i)}<input maxlength="8" value="${esc(nm)}" placeholder="なまえ" data-i="${i}" aria-label="${i+1}ばんめの なまえ">${S.n>4?`<button class="nx" data-a="del" data-v="${i}" aria-label="${i+1}ばんめの 人を けす">×</button>`:""}</div>`).join("")}</div>
  <button class="btn" data-a="start">はじめる</button><button class="btn sub" data-a="help">あそびかた</button>`);
 }
 // にんずうと モードで きまる やくわり
@@ -464,6 +466,8 @@ const act={
  inc:()=>{readNames();if(S.n<COLORS.length)S.n++;setup()},
  mode:v=>{readNames();S.mode=v;setup()},
  dec:()=>{readNames();if(S.n>4)S.n--;setup()},
+ // 「×」: その人を けして、下の人を ひとつずつ 上に つめる（にんずうも 1人 へる。4人の ときは ボタンを 出さない）
+ del:v=>{readNames();if(S.n<=4)return;S.names.splice(+v,1);S.n--;const y=window.scrollY;setup();window.scrollTo(0,y)},
  start:startGame,help:()=>{readNames();help()},top:()=>{clearInterval(S.tm);clearTimeout(S.annT);setup()},
  peek:()=>{const k=S.k,r=ROLES[S.roles[k]],h=S.roles[k]==="owl"?`<p class="res">${pn(S.hint)} は…<br><b>${NOTW(1)}</b></p>`:S.roles[k]==="liar"?wolfMates(k,true):S.roles[k]==="squirrel"?pairMates(k,true):"";// x: その やくわりが ゲームに いるときだけ つけたす せつめい
   const x=Object.entries(r.x||{}).filter(([k])=>S.roles.includes(k)).map(([,t])=>t).join("");
