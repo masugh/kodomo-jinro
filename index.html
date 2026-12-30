@@ -409,7 +409,7 @@ function tally(){
  // けっかの 画面なので はかり。サイコロは ルーレットの 画面で だす
  // かんたんモードは けっせん とうひょうを しないで、すぐ ルーレット
  // ふつうでも、1かいめで ぜんいんが 1ひょうずつなら（しぼれないので）すぐ ルーレット
- if(S.cands||S.mode==="easy"||top.length===alive().length){S.top=top;return render(`<div class="big">${SYM("scale")}</div><h1>${S.cands?"また おなじ ひょう！":"おなじ ひょう！"}</h1><div class="card">${bars}</div><p>${top.map(pn).join("　")}</p><p>${EZ("ルーレットで きめる。","ルーレットで きめるよ。")}<br>みんなで 見ていてね。</p><button class="btn" data-a="spin">ルーレットを まわす</button>`)}
+ if(S.cands||S.mode==="easy"||top.length===alive().length){S.top=top;return render(`<div class="big">${SYM("scale")}</div><h1>${S.cands?"また おなじ ひょう！":"おなじ ひょう！"}</h1><div class="card">${bars}</div><p>${top.map(pn).join("　")}</p><p>${EZ("ルーレットで きめる。","ルーレットで きめるよ。<br>みんなで 見ていてね。")}</p><button class="btn" data-a="spin">ルーレットを まわす</button>`)}
  S.tied=top;
  render(`<div class="big">${SYM("scale")}</div><h1>とうひょうの けっか</h1><div class="card">${bars}</div><p>ひょうが おなじだった！<br>${top.map(pn).join("　")}</p><p>${EZ("この 人たちの 中から、<br>のこりの 人で<br>けっせん とうひょうを する。","この 人たちの なかから、<br>もういちどだけ えらぶよ。")}</p><button class="btn" data-a="runoff">${EZ("けっせん とうひょうへ","もういちどだけ とうひょうへ")}</button>`);
 }
