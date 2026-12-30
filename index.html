@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>こどもじんろう</title>
 <style>
-:root{--bg:#dff3d4;--card:#fffdf5;--ink:#26382a;--sub:#566b59;--main:#2f8a54;--mi:#fff;--line:#b9d9ac;--hi:#ffe9a8;
+:root{--bg:#dff3d4;--card:#fffdf5;--ink:#26382a;--sub:#566b59;--main:#2f8a54;--mi:#fff;--line:#b9d9ac;--hi:#ffe9a8;--ng:#d64535;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#16261b;--card:#213629;--ink:#ecf6e8;--sub:#a9c2ab;--main:#46b878;--mi:#0a2514;--line:#34523c;--hi:#4a4a22}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#16261b;--card:#213629;--ink:#ecf6e8;--sub:#a9c2ab;--main:#46b878;--mi:#0a2514;--line:#34523c;--hi:#4a4a22}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#16261b;--card:#213629;--ink:#ecf6e8;--sub:#a9c2ab;--main:#46b878;--mi:#0a2514;--line:#34523c;--hi:#4a4a22;--ng:#ff8a7a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#16261b;--card:#213629;--ink:#ecf6e8;--sub:#a9c2ab;--main:#46b878;--mi:#0a2514;--line:#34523c;--hi:#4a4a22;--ng:#ff8a7a}
 body.night{--bg:#1a1c3e;--card:#2a2d5c;--ink:#f1efff;--sub:#b9b7e6;--main:#ffd166;--mi:#2a2410;--line:#444889;--hi:#4b4f9a}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 html,body{margin:0;min-height:100%}
@@ -56,6 +56,8 @@ p{text-align:center;margin:.5em 0}
 .rb{width:44px;height:44px;border-radius:50%;border:2px solid var(--main);background:var(--card);color:var(--ink);font-size:1.4rem;cursor:pointer}
 .nm{display:flex;align-items:center;margin:8px 0}
 .nm input{flex:1;min-width:0;font:inherit;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.nm input.ng{border-color:var(--ng)}
+.nerr{color:var(--ng);font-weight:700;text-align:center;margin:12px 0 0}
 .nx{flex:none;width:44px;height:44px;margin:0 -8px 0 4px;border:0;border-radius:50%;background:none;color:var(--sub);font:inherit;font-size:1.4rem;line-height:1;cursor:pointer}
 .nx:focus-visible{outline:3px solid var(--main);outline-offset:-2px}
 .timer{font-size:3rem;font-weight:700;text-align:center;margin:10px 0}
@@ -117,6 +119,9 @@ p{text-align:center;margin:.5em 0}
 // 人数が すくない ときほど 見分けやすい 色だけに なるように ならべる（にた色は はなす。くろは さいご）
 const COLORS=[["あか","#e74c3c"],["あお","#3b82f6"],["きいろ","#f1c40f"],["みどり","#27ae60"],["むらさき","#9b59b6"],["オレンジ","#f39c12"],["みずいろ","#4dd0e1"],["ピンク","#ff7eb6"],["ちゃいろ","#8d6e63"],["はいいろ","#95a5a6"],["きみどり","#a5d63f"],["くろ","#2c3e50"]];
 // 名前を いれずに はじめた 人の よびかた（色に あわせた 名前。名前の らんは さいしょは 空で、うすい字の「なまえ」だけ）
+// 名前が 空欄の まま はじめようと したとき:
+//  false = はじめないで、赤い 字と 赤い わくで しらせる ／ true = 下の 名前を じどうで 入れて はじめる
+const AUTO_NAMES=false;
 const DEF_NAMES=["アカシ","アオミネ","キセ","ミドリマ","ムラサキバラ","カガミ","ヒムロ","モモイ","キヨシ","ハイザキ","ハヤマ","クロコ"];
 const ROLES={
 liar:{n:"じんろうオオカミ",d:"よるに ひとりを たべるよ。<br>はなしあいでは、むらびとの<br>ふりをして ごまかしてね。"},
@@ -196,7 +201,7 @@ const NOTW=long=>EZ(SYM("spark")+(long?" じんろうじゃないよ":" じん�
 const EXP=r=>r==="rabbit"||r==="fox"||r==="squirrel";
 const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dot=i=>`<span class="dot" style="background:${COLORS[i][1]}"></span>`;
-const nm=i=>S.names[i]||DEF_NAMES[i]; // 空欄の ときは 色に あわせた 名前で よぶ
+const nm=i=>S.names[i]||DEF_NAMES[i]; // 空欄の ときは 色に あわせた 名前で よぶ（AUTO_NAMES が true の ときだけ おこる）
 const pn=i=>dot(i)+esc(nm(i));
 const alive=()=>[...Array(S.n).keys()].filter(i=>!S.out[i]);
 function render(h,night,keep){if(!keep)S.pos=1-(S.pos||0);app.className="p"+S.pos;app.style.minHeight="";S.nt=!!night;document.body.classList.toggle("night",S.nt);app.innerHTML=h;window.scrollTo(0,0)}
@@ -223,7 +228,7 @@ function setup(){
  ${roleChips(recRoles())}${multi()?`<p class="warn">10人からは、じんろうが 2人とも<br>ひとりずつ えらぶよ。<br>だから、あさに なったら<br>2人 いなくなっている ことも あるよ。</p>`:""}
  <div class="row"><b>にんずう</b><span class="cnt"><button class="rb" data-a="dec" aria-label="へらす">−</button><b>${S.n}</b><button class="rb" data-a="inc" aria-label="ふやす">＋</button></span></div>
  ${S.names.slice(0,S.n).map((nm,i)=>`<div class="nm">${dot(i)}<input maxlength="8" value="${esc(nm)}" placeholder="なまえ" data-i="${i}" aria-label="${i+1}ばんめの なまえ">${S.n>4?`<button class="nx" data-a="del" data-v="${i}" aria-label="${i+1}ばんめの 人を けす">×</button>`:""}</div>`).join("")}</div>
- <button class="btn" data-a="start">はじめる</button><button class="btn sub" data-a="help">あそびかた</button>`);
+ <div id="nerr" role="alert"></div><button class="btn" data-a="start">はじめる</button><button class="btn sub" data-a="help">あそびかた</button>`);
 }
 // にんずうと モードで きまる やくわり
 // ふつう: 8人から じんろう2ひき。イヌは いつも いる。キツネは 5〜7人と 9人から。クロネコは 8人から。リスは 10〜11人で 2ひき、12人で 3びき
@@ -231,8 +236,12 @@ function setup(){
 // かんたん: どの 人数でも じんろう1・うらない1・ほかは むらびと
 function recRoles(){const r=["liar","owl"];if(S.mode!=="easy"){if(S.n>=8)r.push("liar");r.push("dog");if((S.n>=5&&S.n<=7)||S.n>=9)r.push("fox");if(S.n>=8)r.push("medium");if(S.n>=10)r.push("squirrel","squirrel");if(S.n>=12)r.push("squirrel")}while(r.length<S.n)r.push("rabbit");return r}
 function roleChips(r){return `<div class="chips">${["liar","fox","owl","dog","medium","squirrel","rabbit"].map(k=>[k,r.filter(x=>x===k).length]).filter(([,c])=>c).map(([k,c])=>`<span class="chip">${ic(k)} ${ROLES[k].n} ×${c}</span>`).join("")}</div>`}
+// 空欄の わくを 赤くして、「はじめる」の 上に 赤い 字を だす。空欄が あれば true
+function markBlank(){let ng=false;app.querySelectorAll("input[data-i]").forEach(e=>{const b=!e.value.trim();e.classList.toggle("ng",b);e.setAttribute("aria-invalid",b);if(b)ng=true});
+ const m=document.getElementById("nerr"),h=ng?`<p class="nerr">なまえが はいって いない人が いるよ。</p>`:"";if(m&&m.innerHTML!==h)m.innerHTML=h;return ng}
 function startGame(){
  readNames();
+ if(!AUTO_NAMES&&markBlank())return;
  const r=recRoles();
  for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}
  S.roles=r;S.out=[];S.why=[];S.day=1;S.lastGuard=null;S.lastOut=null;const oi=r.indexOf("owl"),c=[...Array(S.n).keys()].filter(i=>i!==oi&&r[i]!=="liar");S.hint=c[Math.floor(Math.random()*c.length)];S.owlLog=[{d:0,j:S.hint,w:false}];S.medLog=[];S.voted=null;S.items={};reveal(0);
@@ -492,7 +501,7 @@ const act={
 };
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&act[b.dataset.a])act[b.dataset.a](b.dataset.v)});
 // 名前を うつたびに おぼえる（【はじめる】の まえに さいよみこみしても きえないように）
-document.addEventListener("input",e=>{if(e.target.matches("input[data-i]")){S.names[+e.target.dataset.i]=e.target.value.trim();save()}});
+document.addEventListener("input",e=>{if(e.target.matches("input[data-i]")){S.names[+e.target.dataset.i]=e.target.value.trim();save();if(document.querySelector(".nerr"))markBlank()}});
 load();
 setup();
 </script>
