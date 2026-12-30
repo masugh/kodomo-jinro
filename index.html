@@ -74,6 +74,8 @@ p{text-align:center;margin:.5em 0}
 .chip{background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.9rem}
 .plist{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin:6px 0 10px}
 .gone{opacity:.45;text-decoration:line-through}
+/* ふつうモード: お知らせ（言い切り）の あとの お願い（はなしかける 言い方）は、間を あけて べつの まとまりに 見せる */
+.ask{margin-top:32px}
 .warn{color:#d64535;font-weight:700;font-size:.9rem}
 .gone small{display:inline-block;margin-left:4px;font-size:.7rem;text-decoration:none}
 .rw{padding:14px;text-align:center;font-size:1.2rem;min-height:1.6em;opacity:.35}
@@ -344,7 +346,7 @@ function itemLog(i){
  // かんたんモードでは ださない（見つけた ものは その場で 見せるだけ）
  const a=S.mode!=="easy"&&S.items&&S.items[i];if(!a||!a.length)return"";
  return `<div class="card"><p class="sub">これまでに あつめたもの</p>${a.map(x=>`<div class="row"><small class="sub">${x.d}日目の よる</small><span>${SYM(x.p)} ${x.it}</span></div>`).join("")}</div>`}
-function dawn(){render(`<div class="big">${SYM("moon")}</div><h1>${EZ("よるが あけた。","よるが おわったよ")}</h1><p>みんなで がめんを 見てね。<br>${EZ("あさが くる。","あさが くるよ。")}</p><button class="btn" data-a="morning">${EZ("あさを むかえる","つぎへ")}</button>`,true)}
+function dawn(){render(`<div class="big">${SYM("moon")}</div><h1>${EZ("よるが あけた。","よるが おわったよ")}</h1><p>${EZ(`あさが くる。</p><p class="ask">みんなで がめんを 見てね。`,"みんなで がめんを 見てね。<br>あさが くるよ。")}</p><button class="btn" data-a="morning">${EZ("あさを むかえる","つぎへ")}</button>`,true)}
 function morning(){
  const{kill,guard,kills}=S.acts;let msg;
  // ねらわれた人（10人からは じんろう 1ぴきずつ。おなじ人なら 1人）と、そのうち まもられなかった人
@@ -409,7 +411,7 @@ function tally(){
  // けっかの 画面なので はかり。サイコロは ルーレットの 画面で だす
  // かんたんモードは けっせん とうひょうを しないで、すぐ ルーレット
  // ふつうでも、1かいめで ぜんいんが 1ひょうずつなら（しぼれないので）すぐ ルーレット
- if(S.cands||S.mode==="easy"||top.length===alive().length){S.top=top;return render(`<div class="big">${SYM("scale")}</div><h1>${S.cands?"また おなじ ひょう！":"おなじ ひょう！"}</h1><div class="card">${bars}</div><p>${top.map(pn).join("　")}</p><p>${EZ("ルーレットで きめる。","ルーレットで きめるよ。<br>みんなで 見ていてね。")}</p><button class="btn" data-a="spin">ルーレットを まわす</button>`)}
+ if(S.cands||S.mode==="easy"||top.length===alive().length){S.top=top;return render(`<div class="big">${SYM("scale")}</div><h1>${S.cands?"また おなじ ひょう！":"おなじ ひょう！"}</h1><div class="card">${bars}</div><p>${top.map(pn).join("　")}</p><p>${EZ(`ルーレットで きめる。</p><p class="ask">みんなで 見ていてね。`,"ルーレットで きめるよ。<br>みんなで 見ていてね。")}</p><button class="btn" data-a="spin">ルーレットを まわす</button>`)}
  S.tied=top;
  render(`<div class="big">${SYM("scale")}</div><h1>とうひょうの けっか</h1><div class="card">${bars}</div><p>ひょうが おなじだった！<br>${top.map(pn).join("　")}</p><p>${EZ("この 人たちの 中から、<br>のこりの 人で<br>けっせん とうひょうを する。","この 人たちの なかから、<br>もういちどだけ えらぶよ。")}</p><button class="btn" data-a="runoff">${EZ("けっせん とうひょうへ","もういちどだけ とうひょうへ")}</button>`);
 }
